@@ -1,0 +1,154 @@
+@model IEnumerable<GestionFormation.Models.Note>
+
+@{
+    ViewData["Title"] = "Saisie des Notes";
+    Layout = "_FormateurLayout";
+    var examen = ViewBag.Examen as GestionFormation.Models.Examen;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 style="font-size:1.6rem;font-weight:700;color:#1a2e4a;margin:0;">
+            <i class="bi bi-pencil-square text-success me-2"></i>Saisie des Notes
+        </h1>
+        @if (examen != null)
+        {
+            <p class="text-muted mb-0" style="font-size:0.88rem;">
+                Examen : <strong>@examen.Titre</strong> (@examen.Type) — @examen.Date.ToString("dd/MM/yyyy")
+                | Module : <strong>@examen.NomModule</strong>
+            </p>
+        }
+    </div>
+    <a asp-controller="Formateur" asp-action="Seances" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Retour
+    </a>
+</div>
+
+@{
+    var notesExistantes = Model.ToList();
+    double moyenne = notesExistantes.Any() ? notesExistantes.Average(n => (double)n.Valeur) : 0;
+}
+
+@if (notesExistantes.Any())
+{
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="stat-card card text-center p-3" style="border-top:4px solid #20c997;">
+                <div style="font-size:1.8rem;font-weight:700;color:#20c997;">@Math.Round(moyenne,2)<small style="font-size:0.9rem;">/20</small></div>
+                <small class="text-muted">Moyenne de la classe</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card card text-center p-3" style="border-top:4px solid #0d6efd;">
+                <div style="font-size:1.8rem;font-weight:700;color:#0d6efd;">@notesExistantes.Count</div>
+                <small class="text-muted">Notes saisies</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card card text-center p-3" style="border-top:4px solid #198754;">
+                <div style="font-size:1.8rem;font-weight:700;color:#198754;">@notesExistantes.Max(n => n.Valeur)<small style="font-size:0.9rem;">/20</small></div>
+                <small class="text-muted">Meilleure note</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card card text-center p-3" style="border-top:4px solid #dc3545;">
+                <div style="font-size:1.8rem;font-weight:700;color:#dc3545;">@notesExistantes.Min(n => n.Valeur)<small style="font-size:0.9rem;">/20</small></div>
+                <small class="text-muted">Note la plus basse</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-card mb-4">
+        <div class="p-3 border-bottom" style="background:#f8f9fa;">
+            <h6 class="mb-0 fw-600">Notes existantes</h6>
+        </div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Apprenant</th>
+                    <th>Note</th>
+                    <th>Commentaire</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var note in notesExistantes)
+                {
+                    var noteColor = note.Valeur >= 14 ? "text-success" : note.Valeur >= 10 ? "text-primary" : "text-danger";
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#134e5e,#71b280);display:flex;align-items:center;justify-content:center;color:white;font-weight:600;font-size:0.75rem;">
+                                    @note.NomApprenant?.Split(' ').FirstOrDefault()?[0]
+                                </div>
+                                <strong>@note.NomApprenant</strong>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="fw-bold @noteColor" style="font-size:1.1rem;">@note.Valeur/20</span>
+                        </td>
+                        <td>@(note.Commentaire ?? "—")</td>
+                        <td>
+                            <form method="post" action="/Formateur/SaveNote" class="d-inline">
+                                <input type="hidden" name="Id" value="@note.Id" />
+                                <input type="hidden" name="ExamenId" value="@note.ExamenId" />
+                                <input type="hidden" name="ApprenantId" value="@note.ApprenantId" />
+                                <div class="input-group input-group-sm" style="width:180px;">
+                                    <input type="number" name="Valeur" class="form-control" value="@note.Valeur" min="0" max="20" step="0.5" />
+                                    <button type="submit" class="btn btn-success">Maj</button>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (examen != null && ViewBag.ApprenantsSansNote is IEnumerable<GestionFormation.Models.Utilisateur> apprenantsSansNote && apprenantsSansNote.Any())
+{
+    <div class="table-card">
+        <div class="p-3 border-bottom" style="background:#d1ecf1;">
+            <h6 class="mb-0" style="color:#0c5460;"><i class="bi bi-plus-circle me-2"></i>Apprenants sans note</h6>
+        </div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Apprenant</th>
+                    <th>Note (/20)</th>
+                    <th>Commentaire</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var apprenant in apprenantsSansNote)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;color:white;font-weight:600;font-size:0.75rem;">
+                                    @apprenant.Prenom[0]@apprenant.Nom[0]
+                                </div>
+                                <strong>@apprenant.Prenom @apprenant.Nom</strong>
+                            </div>
+                        </td>
+                        <td>
+                            <form method="post" action="/Formateur/SaveNote" class="d-flex gap-2">
+                                <input type="hidden" name="Id" value="0" />
+                                <input type="hidden" name="ExamenId" value="@examen.Id" />
+                                <input type="hidden" name="ApprenantId" value="@apprenant.Id" />
+                                <input type="number" name="Valeur" class="form-control form-control-sm" style="width:90px;" min="0" max="20" step="0.5" placeholder="0-20" required />
+                                <input type="text" name="Commentaire" class="form-control form-control-sm" placeholder="Commentaire (optionnel)" />
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-save"></i> Sauvegarder
+                                </button>
+                            </form>
+                        </td>
+                        <td colspan="2"></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

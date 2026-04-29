@@ -1,0 +1,95 @@
+@model GestionFormation.Models.Examen
+
+@{
+    ViewData["Title"] = "Créer un Examen";
+    Layout = "_AdminLayout";
+    var modules = ViewBag.Modules as IEnumerable<GestionFormation.Models.Module>;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 style="font-size:1.6rem;font-weight:700;color:#1a1a2e;margin:0;">
+            <i class="bi bi-clipboard-plus me-2"></i>Créer un Examen
+        </h1>
+        <p class="text-muted mb-0" style="font-size:0.88rem;">Planifiez un nouvel examen pour un module</p>
+    </div>
+    <a asp-controller="Admin" asp-action="Examens" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Retour aux examens
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm" style="border-radius:14px;">
+            <div class="card-body p-4">
+                <form asp-action="CreateExamen" asp-controller="Admin" method="post">
+                    @Html.AntiForgeryToken()
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger mb-3">
+                            <ul class="mb-0">
+                                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                                {
+                                    <li>@error.ErrorMessage</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label asp-for="Titre" class="form-label fw-500">Titre de l'examen <span class="text-danger">*</span></label>
+                        <input asp-for="Titre" class="form-control" placeholder="Ex: QCM Final MVC" />
+                        <span asp-validation-for="Titre" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ModuleId" class="form-label fw-500">Module <span class="text-danger">*</span></label>
+                        <select asp-for="ModuleId" class="form-select">
+                            <option value="">— Sélectionner un module —</option>
+                            @if (modules != null)
+                            {
+                                @foreach (var module in modules)
+                                {
+                                    <option value="@module.Id">@module.NomFormation — @module.Nom</option>
+                                }
+                            }
+                        </select>
+                        <span asp-validation-for="ModuleId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Type" class="form-label fw-500">Type <span class="text-danger">*</span></label>
+                            <select asp-for="Type" class="form-select">
+                                <option value="">— Type —</option>
+                                <option value="QCM">QCM</option>
+                                <option value="TP">TP</option>
+                                <option value="Oral">Oral</option>
+                            </select>
+                            <span asp-validation-for="Type" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Duree" class="form-label fw-500">Durée (minutes) <span class="text-danger">*</span></label>
+                            <input asp-for="Duree" type="number" class="form-control" min="15" max="300" step="15" />
+                            <span asp-validation-for="Duree" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Date" class="form-label fw-500">Date et heure <span class="text-danger">*</span></label>
+                        <input asp-for="Date" type="datetime-local" class="form-control" />
+                        <span asp-validation-for="Date" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-save me-1"></i> Créer l'examen
+                        </button>
+                        <a asp-controller="Admin" asp-action="Examens" class="btn btn-outline-secondary">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

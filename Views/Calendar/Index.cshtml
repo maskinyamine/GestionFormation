@@ -1,0 +1,167 @@
+@{
+    ViewData["Title"] = "Calendrier";
+    var role = ViewBag.Role as string ?? User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+    Layout = role switch {
+        "Admin"     => "_AdminLayout",
+        "Formateur" => "_FormateurLayout",
+        "Apprenant" => "_ApprenantLayout",
+        _           => "_Layout"
+    };
+}
+
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/locales/fr.js"></script>
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <h2 class="mb-4">📅 Calendrier des Activités</h2>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div id="calendar" style="background: white; border-radius: 5px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Event Detail Modal -->
+<div class="modal fade" id="eventModal" tabindex="-1" aria-labelledby="eventModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="eventModalLabel">Détails de l'événement</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="eventModalBody">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .fc {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .fc-daygrid-day-number,
+    .fc-col-header-cell {
+        font-weight: 500;
+    }
+
+    .fc-button-primary {
+        background-color: #667eea;
+        border-color: #667eea;
+    }
+
+    .fc-button-primary:hover {
+        background-color: #764ba2;
+        border-color: #764ba2;
+    }
+
+    .fc-button-primary.fc-button-active {
+        background-color: #764ba2;
+        border-color: #764ba2;
+    }
+
+    .fc-event {
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .fc-event:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .event-badge {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 3px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-right: 5px;
+    }
+
+    .badge-seance {
+        background-color: #0d6efd;
+        color: white;
+    }
+
+    .badge-examen {
+        background-color: #dc3545;
+        color: white;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const calendarEl = document.getElementById('calendar');
+        const userId = @ViewBag.UserId;
+        const role = '@ViewBag.Role';
+
+        const calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+            locale: 'fr',
+            events: {
+                url: '@Url.Action("GetEvents", "Calendar")',
+                extraParams: {
+                    userId: userId,
+                    role: role
+                }
+            },
+            eventClick: function (info) {
+                showEventDetails(info.event);
+            },
+            eventDidMount: function (info) {
+                info.el.title = info.event.title;
+            },
+            height: 'auto',
+            contentHeight: 'auto',
+            eventDisplay: 'block',
+            dayMaxEvents: true,
+            timeZone: 'UTC'
+        });
+
+        calendar.render();
+
+        function showEventDetails(event) {
+            const modal = new bootstrap.Modal(document.getElementById('eventModal'));
+            const body = document.getElementById('eventModalBody');
+
+            let content = `<h6>${event.title}</h6>`;
+            content += `<p><strong>Date:</strong> ${event.start ? event.start.toLocaleDateString('fr-FR') : 'N/A'}</p>`;
+
+            if (event.extendedProps.type === 'Seance') {
+                content += `<p><strong>Heure:</strong> ${event.start.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} - ${event.end.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</p>`;
+                content += `<p><strong>Module:</strong> ${event.extendedProps.module}</p>`;
+                if (event.extendedProps.salle) {
+                    content += `<p><strong>Salle:</strong> ${event.extendedProps.salle}</p>`;
+                }
+                if (event.extendedProps.nbApprenants) {
+                    content += `<p><strong>Apprenants:</strong> ${event.extendedProps.nbApprenants}</p>`;
+                }
+                if (event.extendedProps.description) {
+                    content += `<p><strong>Description:</strong> ${event.extendedProps.description}</p>`;
+                }
+            } else if (event.extendedProps.type === 'Examen') {
+                content += `<p><strong>Type:</strong> ${event.extendedProps.typeExamen}</p>`;
+                content += `<p><strong>Durée:</strong> ${event.extendedProps.duree} minutes</p>`;
+                content += `<p><strong>Module:</strong> ${event.extendedProps.module}</p>`;
+            }
+
+            body.innerHTML = content;
+            modal.show();
+        }
+    });
+</script>

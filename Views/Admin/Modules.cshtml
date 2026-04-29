@@ -1,0 +1,58 @@
+@model IEnumerable<Module>
+
+@{
+    ViewData["Title"] = "Gestion des Modules";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>🎓 Gestion des Modules</h2>
+        <a href="@Url.Action("CreateModule", "Admin")" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Nouveau Module
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">Aucun module trouvé.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Nom</th>
+                        <th>Formation</th>
+                        <th>Formateur</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var module in Model)
+                    {
+                        <tr>
+                            <td><strong>@module.Nom</strong></td>
+                            <td>@module.NomFormation</td>
+                            <td>@module.NomCompletFormateur</td>
+                            <td>@(module.Description?.Length > 50 ? module.Description.Substring(0, 50) + "..." : module.Description)</td>
+                            <td>
+                                <a href="@Url.Action("Seances", "Admin", new { moduleId = module.Id })" class="btn btn-sm btn-info">Séances</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

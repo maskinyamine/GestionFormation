@@ -1,0 +1,64 @@
+@model Utilisateur
+
+@{
+    ViewData["Title"] = "Ajouter un Utilisateur";
+    Layout = "_AdminLayout";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <h2 class="mb-4">Créer un nouvel utilisateur</h2>
+
+            <form method="post" action="@Url.Action("CreateUtilisateur", "Admin")" class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-4"></div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Nom" class="form-label">Nom <span class="text-danger">*</span></label>
+                            <input asp-for="Nom" class="form-control" placeholder="Nom de famille" required />
+                            <span asp-validation-for="Nom" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Prenom" class="form-label">Prénom <span class="text-danger">*</span></label>
+                            <input asp-for="Prenom" class="form-control" placeholder="Prénom" required />
+                            <span asp-validation-for="Prenom" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label">Adresse Email <span class="text-danger">*</span></label>
+                        <input asp-for="Email" type="email" class="form-control" placeholder="exemple@domaine.com" required />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="PasswordHash" class="form-label">Mot de passe provisoire <span class="text-danger">*</span></label>
+                        <input asp-for="PasswordHash" type="password" class="form-control" placeholder="Minimum 6 caractères" required />
+                        <span asp-validation-for="PasswordHash" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Role" class="form-label">Rôle <span class="text-danger">*</span></label>
+                        <select asp-for="Role" class="form-select" required>
+                            <option value="Formateur">Formateur</option>
+                            <option value="Apprenant">Apprenant</option>
+                        </select>
+                        <span asp-validation-for="Role" class="text-danger"></span>
+                        <div class="form-text mt-2">Le rôle détermine l'accès au tableau de bord.</div>
+                    </div>
+
+                    <div class="d-flex gap-2 pt-3 border-top">
+                        <button type="submit" class="btn btn-primary px-4">Créer le compte</button>
+                        <a href="@Url.Action("Utilisateurs", "Admin")" class="btn btn-light px-4">Annuler</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

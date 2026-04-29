@@ -1,0 +1,90 @@
+@model IEnumerable<Utilisateur>
+
+@{
+    ViewData["Title"] = "Gestion des Utilisateurs";
+    Layout = "_AdminLayout";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Utilisateurs</h2>
+    <a asp-action="CreateUtilisateur" class="btn btn-primary">
+        <i class="bi bi-person-plus"></i> Ajouter un Utilisateur
+    </a>
+</div>
+
+<div class="table-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Nom Complet</th>
+                    <th>Email</th>
+                    <th>Rôle</th>
+                    <th>Date de Création</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">
+                            Aucun utilisateur trouvé.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var user in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="user-avatar" style="width: 40px; height: 40px; font-size: 1rem;">
+                                        @user.NomComplet.Substring(0, 1).ToUpper()
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold text-dark">@user.NomComplet</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@user.Email</td>
+                            <td>
+                                @if (user.Role == "Formateur")
+                                {
+                                    <span class="badge bg-info text-dark">@user.Role</span>
+                                }
+                                else if (user.Role == "Apprenant")
+                                {
+                                    <span class="badge bg-secondary">@user.Role</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary">@user.Role</span>
+                                }
+                            </td>
+                            <td>@user.DateCreation.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                @if (user.Actif)
+                                {
+                                    <span class="badge bg-success">Actif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Inactif</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <!-- Actions potentielles (edit, delete) pour l'avenir -->
+                                <button class="btn btn-sm btn-light text-primary" title="Modifier" disabled>
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

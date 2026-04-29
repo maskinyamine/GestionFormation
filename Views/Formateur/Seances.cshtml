@@ -1,0 +1,81 @@
+@model IEnumerable<GestionFormation.Models.Seance>
+
+@{
+    ViewData["Title"] = "Mes Séances";
+    Layout = "_FormateurLayout";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 style="font-size:1.6rem;font-weight:700;color:#1a2e4a;margin:0;">📹 Mes Séances</h1>
+        <p class="text-muted mb-0" style="font-size:0.88rem;">Liste de toutes vos séances à animer</p>
+    </div>
+    <a asp-controller="Calendar" asp-action="Index" class="btn btn-outline-success">
+        <i class="bi bi-calendar3 me-1"></i> Voir calendrier
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>Aucune séance trouvée.
+    </div>
+}
+else
+{
+    <div class="table-card">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Titre</th>
+                    <th>Module</th>
+                    <th>Date</th>
+                    <th>Horaire</th>
+                    <th>Salle</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var seance in Model)
+                {
+                    var isPast = seance.Date < DateTime.Today;
+                    var isToday = seance.Date.Date == DateTime.Today;
+                    <tr>
+                        <td>
+                            <strong>@seance.Titre</strong>
+                            @if (isToday)
+                            {
+                                <span class="badge bg-warning text-dark ms-2">Aujourd'hui</span>
+                            }
+                            else if (isPast)
+                            {
+                                <span class="badge bg-secondary ms-2">Passée</span>
+                            }
+                        </td>
+                        <td><span class="badge bg-info">@seance.NomModule</span></td>
+                        <td>@seance.Date.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            <i class="bi bi-clock text-muted me-1"></i>
+                            @seance.HeureDebut.ToString(@"hh\:mm") — @seance.HeureFin.ToString(@"hh\:mm")
+                        </td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(seance.Salle))
+                            {
+                                <span><i class="bi bi-building me-1 text-muted"></i>@seance.Salle</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-controller="Formateur" asp-action="Absences" asp-route-seanceId="@seance.Id" class="btn btn-sm btn-warning">
+                                <i class="bi bi-person-x me-1"></i>Absences
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

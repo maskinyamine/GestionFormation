@@ -1,0 +1,82 @@
+@model IEnumerable<GestionFormation.Models.Examen>
+
+@{
+    ViewData["Title"] = "Gestion des Examens";
+    Layout = "_AdminLayout";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 style="font-size:1.6rem;font-weight:700;color:#1a1a2e;margin:0;">
+            <i class="bi bi-clipboard-check me-2"></i>Gestion des Examens
+        </h1>
+        <p class="text-muted mb-0" style="font-size:0.88rem;">Planifiez et gérez les examens par module</p>
+    </div>
+    <a asp-controller="Admin" asp-action="CreateExamen" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i> Nouvel Examen
+    </a>
+</div>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i>@ViewBag.Error</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="card border-0 shadow-sm p-5 text-center" style="border-radius:12px;">
+        <i class="bi bi-clipboard-x" style="font-size:3rem;color:#63b3ed;"></i>
+        <h5 class="mt-3 text-muted">Aucun examen planifié</h5>
+        <p class="text-muted">Créez votre premier examen en cliquant sur le bouton ci-dessus.</p>
+    </div>
+}
+else
+{
+    <div class="table-card">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Titre</th>
+                    <th>Module</th>
+                    <th>Type</th>
+                    <th>Date</th>
+                    <th>Durée</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var examen in Model.OrderBy(e => e.Date))
+                {
+                    var typeBadge = examen.Type switch {
+                        "QCM" => "primary",
+                        "TP" => "info",
+                        "Oral" => "warning",
+                        _ => "secondary"
+                    };
+                    var isPast = examen.Date < DateTime.Now;
+                    <tr>
+                        <td>
+                            <strong>@examen.Titre</strong>
+                            @if (isPast) { <span class="badge bg-secondary ms-2">Passé</span> }
+                        </td>
+                        <td><span class="badge bg-secondary">@(examen.NomModule ?? "—")</span></td>
+                        <td><span class="badge bg-@typeBadge">@examen.Type</span></td>
+                        <td>
+                            <i class="bi bi-calendar3 text-muted me-1"></i>
+                            @examen.Date.ToString("dd/MM/yyyy HH:mm")
+                        </td>
+                        <td>@examen.Duree min</td>
+                        <td>
+                            <form method="post" action="/Admin/DeleteExamen" style="display:inline;" onsubmit="return confirm('Supprimer cet examen ?');">
+                                <input type="hidden" name="id" value="@examen.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

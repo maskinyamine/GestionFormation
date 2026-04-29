@@ -1,0 +1,98 @@
+@model IEnumerable<Inscription>
+
+@{
+    ViewData["Title"] = "Gestion des Inscriptions";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid mt-4">
+    <h2 class="mb-4">✅ Gestion des Inscriptions</h2>
+
+    <!-- Status Filter -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="btn-group" role="group">
+                <a href="@Url.Action("Inscriptions", "Admin", new { statut = "En attente" })" 
+                   class="btn @(ViewBag.CurrentStatut == "En attente" ? "btn-primary" : "btn-outline-primary")">
+                    En attente
+                </a>
+                <a href="@Url.Action("Inscriptions", "Admin", new { statut = "Validée" })" 
+                   class="btn @(ViewBag.CurrentStatut == "Validée" ? "btn-success" : "btn-outline-success")">
+                    Validées
+                </a>
+                <a href="@Url.Action("Inscriptions", "Admin", new { statut = "Rejetée" })" 
+                   class="btn @(ViewBag.CurrentStatut == "Rejetée" ? "btn-danger" : "btn-outline-danger")">
+                    Rejetées
+                </a>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">Aucune inscription trouvée.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Apprenant</th>
+                        <th>Email</th>
+                        <th>Formation</th>
+                        <th>Date d'inscription</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var inscription in Model)
+                    {
+                        <tr>
+                            <td><strong>@inscription.NomCompletApprenant</strong></td>
+                            <td>@inscription.EmailApprenant</td>
+                            <td>@inscription.NomFormation</td>
+                            <td>@inscription.DateInscription.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                <span class="badge @GetStatusBadge(inscription.Statut)">@inscription.Statut</span>
+                            </td>
+                            <td>
+                                @if (inscription.Statut == "En attente")
+                                {
+                                    <form method="post" action="@Url.Action("ValidateInscription", "Admin")" style="display: inline;">
+                                        <input type="hidden" name="id" value="@inscription.Id" />
+                                        <button type="submit" class="btn btn-sm btn-success" title="Valider">✓</button>
+                                    </form>
+                                    <form method="post" action="@Url.Action("RejectInscription", "Admin")" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr de rejeter cette inscription ?');">
+                                        <input type="hidden" name="id" value="@inscription.Id" />
+                                        <button type="submit" class="btn btn-sm btn-danger" title="Rejeter">✗</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@functions {
+    string GetStatusBadge(string statut) => statut switch
+    {
+        "Validée" => "bg-success",
+        "En attente" => "bg-warning text-dark",
+        "Rejetée" => "bg-danger",
+        "Annulée" => "bg-secondary",
+        _ => "bg-secondary"
+    };
+}

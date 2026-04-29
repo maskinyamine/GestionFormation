@@ -1,0 +1,57 @@
+@{
+    ViewData["Title"] = "Dashboard Formateur";
+    Layout = "_FormateurLayout";
+}
+
+<div class="container-fluid mt-4">
+    <h2 class="mb-4">📋 Dashboard Formateur</h2>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Séances à animer</h6>
+                    <h3>@ViewBag.NbSeances</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (ViewBag.ProchainSeances != null && ViewBag.ProchainSeances.Count > 0)
+    {
+        <div class="row">
+            <div class="col-md-12">
+                <h5 class="mb-3">📅 Prochaines séances</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Titre</th>
+                                <th>Module</th>
+                                <th>Date</th>
+                                <th>Horaire</th>
+                                <th>Salle</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var seance in ViewBag.ProchainSeances)
+                            {
+                                <tr>
+                                    <td><strong>@seance.Titre</strong></td>
+                                    <td>@seance.NomModule</td>
+                                    <td>@seance.Date.ToString("dd/MM/yyyy")</td>
+                                    <td>@seance.HeureDebut.ToString(@"hh\:mm") - @seance.HeureFin.ToString(@"hh\:mm")</td>
+                                    <td>@seance.Salle</td>
+                                    <td>
+                                        <a href="@Url.Action("Absences", "Formateur", new { seanceId = seance.Id })" class="btn btn-sm btn-warning">Absences</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>

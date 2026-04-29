@@ -1,0 +1,133 @@
+@model IEnumerable<GestionFormation.Models.Absence>
+
+@{
+    ViewData["Title"] = "Gestion des Absences";
+    Layout = "_FormateurLayout";
+    var seance = ViewBag.Seance as GestionFormation.Models.Seance;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 style="font-size:1.6rem;font-weight:700;color:#1a2e4a;margin:0;">
+            <i class="bi bi-person-x text-warning me-2"></i>Gestion des Absences
+        </h1>
+        @if (seance != null)
+        {
+            <p class="text-muted mb-0" style="font-size:0.88rem;">
+                Séance : <strong>@seance.Titre</strong> — @seance.Date.ToString("dd/MM/yyyy")
+                (@seance.HeureDebut.ToString(@"hh\:mm")–@seance.HeureFin.ToString(@"hh\:mm"))
+            </p>
+        }
+    </div>
+    <a asp-controller="Formateur" asp-action="Seances" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Retour aux séances
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>Aucune absence enregistrée pour cette séance.
+        <br /><small class="text-muted">Utilisez le formulaire ci-dessous pour marquer les absences.</small>
+    </div>
+}
+else
+{
+    <div class="table-card mb-4">
+        <div class="p-3 border-bottom" style="background:#f8f9fa;">
+            <h6 class="mb-0 fw-600">Absences déjà enregistrées</h6>
+        </div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Apprenant</th>
+                    <th>Statut</th>
+                    <th>Motif</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var absence in Model)
+                {
+                    <tr>
+                        <td><strong>@absence.NomApprenant</strong></td>
+                        <td>
+                            @if (absence.Justifiee)
+                            {
+                                <span class="badge bg-warning text-dark">Justifiée</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Non justifiée</span>
+                            }
+                        </td>
+                        <td>@(absence.Motif ?? "—")</td>
+                        <td>@absence.DateCreation.ToString("dd/MM/yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (seance != null)
+{
+    <div class="table-card">
+        <div class="p-3 border-bottom" style="background:#fff3cd;">
+            <h6 class="mb-0" style="color:#856404;"><i class="bi bi-plus-circle me-2"></i>Enregistrer de nouvelles absences</h6>
+        </div>
+        <div class="p-4">
+            <form method="post" action="/Formateur/SaveAbsence">
+                <input type="hidden" name="seanceId" value="@seance.Id" />
+                <div class="alert alert-warning" role="alert">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Cochez les apprenants <strong>absents</strong> à cette séance.
+                </div>
+
+                @{
+                    var absencesAprenantIds = Model.Select(a => a.ApprenantId).ToHashSet();
+                }
+
+                @if (ViewBag.Apprenants is IEnumerable<GestionFormation.Models.Utilisateur> apprenants && apprenants.Any())
+                {
+                    <div class="row g-3">
+                        @foreach (var apprenant in apprenants)
+                        {
+                            var dejaAbsent = absencesAprenantIds.Contains(apprenant.Id);
+                            <div class="col-md-4">
+                                <div class="border rounded p-3 d-flex align-items-center gap-3 @(dejaAbsent ? "bg-danger bg-opacity-10 border-danger" : "")">
+                                    <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;color:white;font-weight:600;font-size:0.85rem;flex-shrink:0;">
+                                        @apprenant.Prenom[0]@apprenant.Nom[0]
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div style="font-size:0.88rem;font-weight:500;">@apprenant.Prenom @apprenant.Nom</div>
+                                        @if (dejaAbsent)
+                                        {
+                                            <small class="text-danger">Déjà marqué absent</small>
+                                        }
+                                    </div>
+                                    @if (!dejaAbsent)
+                                    {
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="absences[@apprenant.Id]" value="true" id="abs_@apprenant.Id" />
+                                            <label class="form-check-label" for="abs_@apprenant.Id">Absent</label>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-save me-1"></i> Enregistrer les absences
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-secondary">Aucun apprenant inscrit à cette formation.</div>
+                }
+            </form>
+        </div>
+    </div>
+}

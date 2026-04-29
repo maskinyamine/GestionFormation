@@ -1,0 +1,121 @@
+@{
+    ViewData["Title"] = "Dashboard Admin";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid mt-4">
+    <h2 class="mb-4">📊 Dashboard Administrateur</h2>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Error</div>
+    }
+
+    <!-- Statistics Row -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Formations Actives</h6>
+                    <h3>@ViewBag.NbFormations</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Apprenants</h6>
+                    <h3>@ViewBag.NbApprenants</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Inscriptions Validées</h6>
+                    <h3>@ViewBag.NbInscriptions</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h6 class="card-title">En Attente</h6>
+                    <h3>@(ViewBag.NbInscriptions ?? 0)</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h5 class="mb-3">Actions rapides</h5>
+            <a href="@Url.Action("CreateFormation", "Admin")" class="btn btn-primary me-2">
+                <i class="bi bi-plus-circle"></i> Nouvelle Formation
+            </a>
+            <a href="@Url.Action("CreateModule", "Admin")" class="btn btn-info me-2">
+                <i class="bi bi-plus-circle"></i> Nouveau Module
+            </a>
+            <a href="@Url.Action("Inscriptions", "Admin")" class="btn btn-warning">
+                <i class="bi bi-check-circle"></i> Inscriptions en attente
+            </a>
+        </div>
+    </div>
+
+    <!-- Top Formations -->
+    @if (ViewBag.TopFormations != null && ViewBag.TopFormations.Count > 0)
+    {
+        <div class="row">
+            <div class="col-md-12">
+                <h5 class="mb-3">Top Formations</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Formation</th>
+                                <th>Apprenants</th>
+                                <th>Modules</th>
+                                <th>Dates</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var formation in ViewBag.TopFormations)
+                            {
+                                <tr>
+                                    <td><strong>@formation.Titre</strong></td>
+                                    <td><span class="badge bg-info">@formation.NbApprenants</span></td>
+                                    <td><span class="badge bg-secondary">@formation.NbModules</span></td>
+                                    <td>@formation.DateDebut.ToString("dd/MM/yyyy") - @formation.DateFin.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        <a href="@Url.Action("EditFormation", "Admin", new { id = formation.Id })" class="btn btn-sm btn-primary">Éditer</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .card {
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .card h3 {
+        margin: 0;
+        font-weight: 700;
+    }
+</style>

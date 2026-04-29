@@ -1,0 +1,21 @@
+@{
+    ViewData["Title"] = "Accès Refusé";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="alert alert-danger" role="alert">
+                <h4 class="alert-heading">❌ Accès Refusé</h4>
+                <p>Vous n'avez pas les permissions nécessaires pour accéder à cette page.</p>
+                <hr>
+                <p class="mb-0">
+                    <a href="@Url.Action("Index", "Home")" class="btn btn-primary">Retour à l'accueil</a>
+                    <form method="post" action="@Url.Action("Logout", "Account")" style="display: inline;">
+                        <button type="submit" class="btn btn-secondary">Se déconnecter</button>
+                    </form>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
